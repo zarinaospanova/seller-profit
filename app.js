@@ -1,4 +1,4 @@
-{
+(function(){
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -80,7 +80,7 @@ $('#setModal').addEventListener('click',e=>{if(e.target.id==='setModal')closeSet
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#setModal').hidden)closeSet()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-set]'))$('#btnSet').click()});
 
-function load(){fetch('data.json').then(r=>r.json()).then(d=>{D=d;prep();applyStatic();setPreset(preset);route()}).catch(()=>{$('#v-summary').innerHTML='<p class="neg">Data could not be loaded.</p>';$('#v-summary').classList.add('on')})}
+function load(){fetch('data.json?v=20261209b').then(r=>r.json()).then(d=>{D=d;prep();applyStatic();setPreset(preset);route()}).catch(()=>{$('#v-summary').innerHTML='<p class="neg">Data could not be loaded.</p>';$('#v-summary').classList.add('on')})}
 function prep(){if(DAY.length)return;D.schemes.forEach(s=>SCMP[s[0]]=s[1]);D.fees.forEach(f=>{FGRP[f[0]]=f[2];FCODE[f[0]]=f[1]});
   // dataset dates stay fixed (same as the SQL database); days after its last day up to yesterday are added as daily sync would add them
   const st=Date.parse(D.start+'T00:00:00Z'),nd0=D.nd,now=new Date(),yest=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-864e5,ext=Math.max(0,Math.round((yest-st)/864e5)-(nd0-1));
@@ -638,7 +638,7 @@ function renderTeam(){const C=L().conn,TM=L().team,T4=L().tm,RLS=['director','an
 document.addEventListener('change',e=>{const s_=e.target.closest('select[data-role]');if(!s_)return;const inv=invited(STORE),x=inv.find(i=>i.e===s_.dataset.role);if(x){x.r=s_.value;LS.set('sp_mem_'+STORE,inv)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rmm]');if(!b)return;LS.set('sp_mem_'+STORE,invited(STORE).filter(i=>i.e!==b.dataset.rmm));renderTeam()});
 
-$('#aboutLink').addEventListener('click',e=>{e.preventDefault();const go=()=>{$('#login').hidden=true;$('#about').hidden=false;renderSql();renderSystem();window.scrollTo(0,0)};if(D)go();else fetch('data.json').then(r=>r.json()).then(d=>{D=d;prep();setPreset(preset);go()})});
+$('#aboutLink').addEventListener('click',e=>{e.preventDefault();const go=()=>{$('#login').hidden=true;$('#about').hidden=false;renderSql();renderSystem();window.scrollTo(0,0)};if(D)go();else fetch('data.json?v=20261209b').then(r=>r.json()).then(d=>{D=d;prep();setPreset(preset);go()})});
 $('#aboutBack').addEventListener('click',()=>{$('#about').hidden=true;$('#login').hidden=false});
 
 
@@ -674,5 +674,7 @@ function route(){if(!D||!USER)return;const id=(location.hash||'').slice(1);const
 window.addEventListener('hashchange',()=>{if(!$('#app').hidden){route();window.scrollTo(0,0)}});
 
 applyStatic();
-{const ses=LS.get('sp_session',null);const m=ses&&lookup(ses.u).find(x=>x.s===ses.s);if(m){enter(ses.u,m);showApp()}else showLogin()}
-}
+function bootFail(e){try{Object.keys(localStorage).filter(k=>k.startsWith('sp_')).forEach(k=>localStorage.removeItem(k))}catch(_){}try{showLogin()}catch(_){const l=document.getElementById('login');if(l)l.hidden=false}const b=document.createElement('p');b.style.cssText='position:fixed;left:8px;bottom:8px;max-width:90vw;font:12px monospace;background:#fee;color:#900;padding:6px 8px;border-radius:6px;z-index:9999';b.textContent='Start error, saved settings were reset: '+(e&&e.message||e);document.body.appendChild(b)}
+try{const ses=LS.get('sp_session',null);const m=ses&&lookup(ses.u).find(x=>x.s===ses.s);if(m){enter(ses.u,m);showApp()}else showLogin()}catch(e){bootFail(e)}
+
+})();
