@@ -3,7 +3,7 @@
 Profit analytics information system for sellers on Ozon, Wildberries and Kaspi.kz.
 Endterm Group Project, Kazakh-British Technical University, 2026.
 
-**Live prototype:** https://zarinaospanova.github.io/seller-profit/
+**Live prototype:** https://seller-profit.gt.tc
 
 Team: Ospanova Zarina, Elshibai Ulzhalgas, Ryskul Daulet, Zhakyp Amir, Boranov Daniyar.
 
